@@ -61,7 +61,8 @@ install to re-enable the schedule. Present the returned next step first;
 recheck local status after the person completes it.
 
 Never ask for a token in chat or pass one as a tool argument, command-line
-argument or setting. Direct the person to the README's **Local account
-commands**: supply it privately through the terminal, a secret-manager pipe
-or the environment. Finish with the observed local health and, when needed,
-the single next recovery step.
+argument or setting. Direct the person to
+[Local account commands](https://github.com/craft-agent/discord-tools/blob/main/docs/accounts.md):
+supply it privately through the terminal, a secret-manager pipe or the
+environment. Finish with the observed local health and, when needed, the single
+next recovery step.

@@ -11,7 +11,8 @@ metadata:
 
 The `threads` toolset is off by default because it creates lasting posts. If
 these tools are missing, the `toolsets` setting must include `threads` (see
-the README's settings table); `read_only` removes all five. Tell the person
+[Settings](https://github.com/craft-agent/discord-tools/blob/main/docs/settings.md));
+`read_only` removes all five. Tell the person
 rather than working around it. The harness asks before every call. Nothing
 is retried.
 

@@ -13,8 +13,9 @@ person asked. The harness asks the person before every save.
 ## Turning the toolset on
 
 The `files` toolset is off by default, because it writes files to disk. If the
-tool is missing, the `toolsets` setting must include `files` (see the README's
-settings table); tell the person rather than working around it.
+tool is missing, the `toolsets` setting must include `files` (see
+[Settings](https://github.com/craft-agent/discord-tools/blob/main/docs/settings.md));
+tell the person rather than working around it.
 
 ## Before saving
 
