@@ -60,113 +60,26 @@ know after installing.
 
 ## Tools and skills
 
-Each toolset comes with a skill that tells an agent how to use its tools;
-[`docs/settings.md`](docs/settings.md#skills-and-toolsets) says which skills
-each harness registers.
+Each toolset comes with a skill that tells an agent how to use its tools.
 
-`actions` is off by default, because it changes what others already read; turn
-it on with `toolsets` (for example `--toolsets all`, or the defaults plus
-`actions`). `read_only` leaves it out. Every call names a chat and a message by
-id, and the message must be in the mirror. Every action is asked about.
+| Toolset   | Covers                                                                        |
+| --------- | ----------------------------------------------------------------------------- |
+| `account` | local account, token and sync health                                          |
+| `sync`    | the sync list: showing it, following and unfollowing servers and channels     |
+| `chats`   | servers, channels, DMs and messages                                           |
+| `search`  | the mirror, or Discord's own search                                           |
+| `inbox`   | mentions, waiting chats, saves and marking a chat read                        |
+| `people`  | friends, notes, profiles, members and a server's info                         |
+| `sends`   | sending texts and files                                                       |
+| `actions` | editing, deleting, reacting to and pinning messages; off by default           |
+| `threads` | creating, posting in, joining and leaving threads; off by default             |
+| `roles`   | reading, giving, taking, creating, editing and deleting roles; off by default |
+| `history` | counting messages and exporting a chat's history; off by default              |
+| `files`   | saving a message's files to disk; off by default                              |
+| `grants`  | delegating bounded writes for jobs where no person can answer; off by default |
 
-- `discord_message_edit` replaces the text of the account's own message, sent
-  exactly as given; `discord_message_delete` removes the account's own
-  message, which cannot be undone, and counts a message Discord no longer has
-  as deleted (`already`).
-- `discord_reaction_add` and `discord_reaction_remove` add or take back the
-  account's own reaction on any message: one Unicode emoji, or a custom emoji
-  already on the message; never a super reaction.
-- `discord_pin_add` and `discord_pin_remove` pin or unpin any message; Discord
-  decides whether the account may, and caps a chat at 250 pins.
-
-Before a request, the tool refuses what it can know is wrong: a name for an
-id, a message the mirror does not hold, someone else's message to edit or
-delete, an unusable emoji, an edit that changes nothing, a system message to
-pin, a reaction to take back that is not the account's. Each action is sent
-once and never retried, and followed in the mirror. Anything that may have
-reached Discord is `uncertain`: `details.applied` says whether one read-back of
-the chat saw the new state (`null` when it could not tell). Repeating an
-action is harmless, but check the chat and ask first.
-
-`threads` is off by default because it creates lasting posts; turn it on with
-`toolsets` (for example `--toolsets all`, or the defaults plus `threads`).
-`read_only` leaves all five tools out, and every call is asked about. Targets
-are ids the mirror knows: `discord_thread_create` starts a public or private
-thread in a text or announcement channel, optionally from a message (public
-only); `discord_post_create` creates a text post in a forum or media channel;
-`discord_file_post` creates one with files, optionally with text;
-`discord_thread_join` and `discord_thread_leave` change only the user's
-membership. Tags are ids from `discord_chat_read` method `threads`; files
-follow a file send's directory, size and safety rules. Nothing is retried.
-Creation has no nonce: for `uncertain`, read `details.read_back`, check the
-channel's threads or posts and ask before trying again. Never repeat a
-creation blindly; a repeated join is harmless, but check before leaving again.
-
-`roles` is off by default because it changes what others may do; turn it on
-with `toolsets` (for example `--toolsets all`, or the defaults plus `roles`).
-`read_only` keeps only `discord_role_read`; every write is asked about each
-time, even under an allow rule. Read the roles first with method `list` or
-`role`: writes need a snapshot no older than 15 minutes, and a change to the
-user's own roles needs a fresh read. Targets are server, role and user ids the
-mirror knows, never names. Roles can be given, taken, created, edited or
-deleted; `administrator` is never given, created or granted, nor is anything
-the user lacks. The audit log names the user and records optional `reason`.
-Nothing is retried: for `uncertain`, read `details.read_back`, read the roles
-again and ask the person. Creation's candidates are only candidates; never
-repeat a creation blindly. Giving again or taking again is harmless, but
-check first.
-
-`history` is off by default because the export writes files; turn it on with
-`toolsets` (for example `--toolsets all`, or the defaults plus `history`).
-`read_only` keeps only `discord_history_read`, whose method `counts` counts
-the mirror's ordinary messages and replies per chat, author or day, over the
-past 30 days by default, without reading text. Totals cover the whole window;
-`limit` cuts only rows. Days use `time_zone`, by default the machine's.
-`coverage.partial` and `coverage.not_current` flag lower bounds, not Discord's
-totals: backfill older gaps in a followed chat or wait for the next sync.
-
-`discord_export_create` writes one chat's history held in one piece by the
-mirror, current or not, as Markdown, JSON or JSONL, with whole texts and message
-permalinks. Files go under `<download_dir>/exports/`, private (0600 files in a
-0700 folder), never overwritten; taken names get a number. `count`, `current`,
-`left_out`, `truncated` and `complete_to_start` say what the file covers.
-Continue into a new file with `continue.older.before` or `continue.newer.after`;
-`continue.backfill_first` means backfill a followed chat before going older.
-Every export is asked about. Neither tool makes a request to Discord. Exports
-may hold private DMs; never send, upload or share one unless the person asks.
-
-`files` is off by default, because it writes files to disk; turn it on with
-`toolsets` (for example `--toolsets all`, or the defaults plus `files`).
-`read_only` leaves it out. `discord_file_save` takes a chat and a message by
-id, the message being one the mirror holds, and saves its attachments, the
-images of its link previews and its stickers to
-`<download_dir>/<channel>-<message>/`. Every save is asked about.
-
-Nothing is overwritten: the same name with the same bytes is reported
-`already`, any other gets `name-2.ext`. Files come only from Discord's own
-CDN and media proxy, without the token, never from the site behind a link. Each file is
-checked by its name, its declared type and its bytes before it is kept:
-programs, installers, scripts and archives that cannot be read are `refused`,
-and a file over `download_max_mb` is `too_large`. The others go on, each with
-its outcome. Files carry no execute bit and, on macOS, are marked as
-downloaded.
-
-An archive (`.zip`, `.tar`, `.tar.gz`, `.tgz`) is saved packed, with a listing
-of what it holds. With `unpack: true`, and only when asked, it is also
-unpacked into a new folder beside it, all of it or only the `entries` named
-from the listing. Where files go and their size limit are the `download_dir`
-and `download_max_mb` [settings](docs/settings.md).
-
-### Grants (`grants`)
-
-Off by default. Delegates bounded writes for jobs where no person can answer;
-see [Writes no one is there to approve](docs/permissions.md#writes-no-one-is-there-to-approve).
-
-| Tool                   | What it does                                             | Class          |
-| ---------------------- | -------------------------------------------------------- | -------------- |
-| `discord_grant_create` | ask a person to delegate one tool's writes within limits | administrative |
-| `discord_grant_read`   | list grants and their use, or read the usage log         | read           |
-| `discord_grant_revoke` | remove a grant so no more calls run under it             | overwrite      |
+[`docs/tools.md`](docs/tools.md) lists every tool with what it does and its
+write class.
 
 ## Local account commands
 
@@ -235,6 +148,7 @@ the environment. Other labels are kept.
 | Document                           | What it covers                                                                |
 | ---------------------------------- | ----------------------------------------------------------------------------- |
 | [Install](docs/install.md)         | every harness's install steps and what to know after installing               |
+| [Tools](docs/tools.md)             | every tool, by toolset, with what it does and its write class                 |
 | [Settings](docs/settings.md)       | the settings, their flags and variables, and where each harness reads them    |
 | [Permissions](docs/permissions.md) | which calls each harness asks about, and grants for writes no one can approve |
 | [Development](docs/development.md) | adding a tool, declaring its options, and the repository's layout             |
