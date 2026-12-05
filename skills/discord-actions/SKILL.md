@@ -15,8 +15,9 @@ retried.
 
 The `actions` toolset is off by default, because it changes what others
 already read. If these tools are missing, the `toolsets` setting must include
-`actions` (see the README's settings table); tell the person rather than
-working around it.
+`actions` (see
+[Settings](https://github.com/craft-agent/discord-tools/blob/main/docs/settings.md));
+tell the person rather than working around it.
 
 ## Before acting
 

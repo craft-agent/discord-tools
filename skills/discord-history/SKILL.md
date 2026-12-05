@@ -11,8 +11,10 @@ metadata:
 
 `history` is off by default because the export writes files. If the tools are
 missing, `toolsets` must include `history` (for example `--toolsets all`, or
-the defaults plus `history`; see the README's settings). Tell the person,
-rather than working around it. `read_only` keeps only the counts.
+the defaults plus `history`; see
+[Settings](https://github.com/craft-agent/discord-tools/blob/main/docs/settings.md)).
+Tell the person, rather than working around it. `read_only` keeps only the
+counts.
 Both tools take `account`, the label; leave it out with one signed-in account.
 
 ## Counting: `discord_history_read`

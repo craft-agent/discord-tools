@@ -11,7 +11,8 @@ metadata:
 
 The `roles` toolset is off by default because it changes what others may do.
 If these tools are missing, the `toolsets` setting must include `roles` (see
-the README's settings table); `read_only` keeps only `discord_role_read`.
+[Settings](https://github.com/craft-agent/discord-tools/blob/main/docs/settings.md));
+`read_only` keeps only `discord_role_read`.
 Every write is administrative and asked about each time, even under an allow
 rule. Nothing is retried. The server's audit log names the user. Tell the
 person about a refusal rather than working around it.
