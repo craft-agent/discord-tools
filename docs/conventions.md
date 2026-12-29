@@ -1270,9 +1270,9 @@ and every entry point checks them the same way.
   than on ids.
 - **A description is read from the mirror alone**, on a connection that
   writes nothing, and never from Discord: drawing a prompt sends no request
-  and leaves no trace, and gives the same answer for the same mirror. A chat
-  or a message the mirror does not know gives no description, and the call
-  is then refused when it runs.
+  and leaves no trace, and gives the same answer for the same mirror. A call
+  on a chat or a message the mirror does not know is refused there, and no
+  one is asked.
 - **A chat is named as people see it.** A server channel is `#name`, a
   thread its name, a DM the other person's display name, a group DM its name
   or else its members' display names; one without a name is its id. The name
@@ -1292,8 +1292,8 @@ and every entry point checks them the same way.
   SHA-256 of each file's content in the order given, joined with `,`; a file
   changed after the prompt makes the call `stale`. The files are found by the
   send's own rules (where they are, what they are, their size), so one the
-  send would refuse for those gives no description. What the send checks in
-  its copy (names, bytes, archives) is left to the send.
+  send would refuse for those is refused before anyone is asked. What the
+  send checks in its copy (names, bytes, archives) is left to the send.
 - **A save lists what the mirror holds.** Its prompt's text, under the label
   `Attachments`, is the attachment names the mirror stores for the message,
   one to a line; link previews and stickers are read from Discord when the call
