@@ -1,6 +1,7 @@
 import { channelName, serverName, withMirror } from "../chats/describe"
 import type { Mirror } from "../discord/mirror"
 import type { CallDescription, CallFact, ToolContext } from "../tool"
+import { openSyncSession } from "./session"
 import type { SyncAddInput, SyncRemoveInput } from "./write-schemas"
 
 /** Channels as `#name` in the order given, each by its id when the mirror holds no name, joined for one fact. */
@@ -34,17 +35,25 @@ export function describeSyncAdd(args: SyncAddInput, ctx: ToolContext): Promise<C
 /**
  * What removing from the sync list will do, from the mirror alone: the server
  * and, when only some channels go, which ones. A server the mirror lacks is
- * named by its id, since an account that left it can still drop it.
+ * named by its id, since an account that left it can still drop it. Before the
+ * first sync run there is no mirror and every name is an id: the removal works
+ * then, so describing it must not fail.
  */
-export function describeSyncRemove(args: SyncRemoveInput, ctx: ToolContext): Promise<CallDescription> {
-  return withMirror(args.account, ctx, (mirror) => {
-    const server = serverName(mirror, args.server)
+export async function describeSyncRemove(args: SyncRemoveInput, ctx: ToolContext): Promise<CallDescription> {
+  const session = await openSyncSession(args, ctx)
+  try {
+    const { mirror } = session
+    const server = mirror ? serverName(mirror, args.server) : args.server
     return {
       headline: {
         text: args.channels ? "About to stop following channels of {server}" : "About to stop following {server}",
         values: { server },
       },
-      facts: args.channels ? [{ label: "Channels", value: channelNames(mirror, args.channels) }] : [],
+      facts: args.channels
+        ? [{ label: "Channels", value: mirror ? channelNames(mirror, args.channels) : args.channels.join(", ") }]
+        : [],
     }
-  })
+  } finally {
+    session.close()
+  }
 }
