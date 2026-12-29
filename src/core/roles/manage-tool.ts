@@ -53,6 +53,7 @@ export const discordRoleEdit = defineTool({
   output: roleEditOutput,
   targets: roleTargets,
   describe: describeRoleEdit,
+  needsDescription: true,
   execute: editRole,
 })
 
@@ -67,5 +68,6 @@ export const discordRoleDelete = defineTool({
   output: roleDeleteOutput,
   targets: roleTargets,
   describe: describeRoleDelete,
+  needsDescription: true,
   execute: deleteRole,
 })
