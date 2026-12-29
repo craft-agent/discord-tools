@@ -1287,6 +1287,12 @@ and every entry point checks them the same way.
   stay the same while the text past it changes, so an edit pins a hash of
   the whole current text, and a message edited after the prompt makes the
   call `stale`.
+- **A change to a message or to a role needs its description** (see "Write
+  classes"). Its arguments are ids, which do not say which text goes or whose
+  rights change. So `discord_message_delete`, `discord_message_edit`,
+  `discord_role_delete`, `discord_role_edit` and `discord_role_assign`
+  declare `needsDescription`: while the mirror cannot be read they are
+  refused instead of being asked about.
 - **A file send pins the files it sends.** The prompt names each file and its
   size, which says little about its bytes, so the `files` pin holds the
   SHA-256 of each file's content in the order given, joined with `,`; a file
