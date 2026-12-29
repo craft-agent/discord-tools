@@ -15,7 +15,7 @@ SKILL_PREFIX = "discord-"
 #: such as its account's ID. A name that ends in ``*`` stands for every variable that starts so. Where one gateway
 #: serves several profiles, a tool gets the calling profile's value of each or none. Write SECRET_VARIABLES on one
 #: line with double quotes.
-SECRET_VARIABLES: list[str] = ["DISCORD_TOOLS_GRANT_KEY"]
+SECRET_VARIABLES: list[str] = ["DISCORD_TOOLS_GRANT_KEY", "DISCORD_TOOLS_TOKEN_*"]
 
 #: The emoji each toolset is shown with.
 TOOLSET_EMOJI: dict[str, str] = {
