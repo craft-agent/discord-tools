@@ -56,6 +56,7 @@ describe("a write", () => {
     const cases: [number, unknown, ErrorCode][] = [
       [400, { code: 50035, message: "Invalid Form Body" }, "invalid_argument"],
       [403, { code: 50013, message: "Missing Permissions" }, "forbidden"],
+      [403, { code: 40333, message: "internal network error" }, "blocked"],
       [404, { code: 10003, message: "Unknown Channel" }, "not_found"],
       [400, { captcha_key: ["captcha-required"] }, "forbidden"],
       [401, { code: 60003 }, "forbidden"],
@@ -63,7 +64,9 @@ describe("a write", () => {
     ]
     for (const [status, json, code] of cases) {
       harness.discord.route("POST", "/channels/2/messages", { status, json })
+      const before = harness.discord.api.length
       await expect(send()).rejects.toMatchObject({ code })
+      expect(harness.discord.api).toHaveLength(before + 1)
     }
   })
 

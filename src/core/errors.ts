@@ -6,6 +6,7 @@ export type ErrorCode =
   | "stale"
   | "unauthenticated"
   | "rate_limited"
+  | "blocked"
   | "declined"
   | "upstream_error"
   | "uncertain"

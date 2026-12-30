@@ -184,6 +184,13 @@ describe("Discord's answer", () => {
     expect(result.truncated).toEqual({ emojis: false, stickers: false })
   })
 
+  test("a block of the stickers is blocked, not stickers missing", async () => {
+    f.discord
+      .route("GET", emojisPath(SERVER), { status: 200, json: emojis })
+      .route("GET", stickersPath(SERVER), { status: 403, json: { code: 40333, message: "internal network error" } })
+    expect((await failure(read())).code).toBe("blocked")
+  })
+
   test.each<[number, ErrorCode]>([
     [404, "not_found"],
     [500, "upstream_error"],

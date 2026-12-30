@@ -9,9 +9,12 @@ describe("isRefusal", () => {
     },
   )
 
-  test.each<ErrorCode>(["upstream_error", "rate_limited", "declined", "internal_error"])("is false for %s", (code) => {
-    expect(isRefusal(new ToolError(code, "No."))).toBe(false)
-  })
+  test.each<ErrorCode>(["upstream_error", "rate_limited", "blocked", "declined", "internal_error"])(
+    "is false for %s",
+    (code) => {
+      expect(isRefusal(new ToolError(code, "No."))).toBe(false)
+    },
+  )
 
   test.each<[string, unknown]>([
     ["a plain Error", new Error("No.")],

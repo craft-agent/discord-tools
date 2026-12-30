@@ -30,7 +30,7 @@ export type { SyncResult } from "./sync-status"
 export const MAX_SYNC_REQUESTS = 60
 
 /** Error codes that end a channel or the run as partial instead of failing it. */
-const PARTIAL_ERROR_CODES = ["forbidden", "not_found", "upstream_error", "rate_limited"]
+const PARTIAL_ERROR_CODES = ["forbidden", "not_found", "upstream_error", "rate_limited", "blocked"]
 
 /** Runs one bounded, account-locked sync. All counters include only committed ingest work. */
 export async function runSync(options: DiscordClientOptions & { signal?: AbortSignal }): Promise<SyncResult> {
