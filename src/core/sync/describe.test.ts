@@ -86,8 +86,19 @@ describe("discord_sync_remove description", () => {
     expect(description?.headline?.values).toEqual({ server: UNKNOWN_SERVER })
   })
 
-  test("gives no description when the label has no mirror yet", async () => {
+  test.each([
+    ["a whole server", { server: SERVER }, "About to stop following {server}", []],
+    [
+      "channels",
+      { server: SERVER, channels: [CHANNEL, OTHER_CHANNEL] },
+      "About to stop following channels of {server}",
+      [{ label: "Channels", value: `${CHANNEL}, ${OTHER_CHANNEL}` }],
+    ],
+  ])("describes %s by ids when the label has no mirror yet", async (_name, args, text, facts) => {
     const f = await createSyncFixture()
-    expect(await callDescription(discordSyncRemove, { server: SERVER }, f.ctx)).toBeUndefined()
+    expect(await callDescription(discordSyncRemove, args, f.ctx)).toEqual({
+      headline: { text, values: { server: SERVER } },
+      facts,
+    })
   })
 })

@@ -32,10 +32,12 @@ describe("the pin of a file send", () => {
     expect(f.ledger()).toEqual([])
   })
 
-  test("is stale when a file can no longer be sent", async () => {
+  test("refuses a file that cannot be sent as the send would, after the prompt and before one", async () => {
+    const refusal = { code: "invalid_argument" }
     const { pin } = await approvalOf(discordFileSend, args, f.ctx)
     await f.files.write("work/a.txt", "")
-    expect(await failure(checkPin(discordFileSend, args, f.ctx, pin))).toMatchObject({ code: "stale" })
+    expect(await failure(checkPin(discordFileSend, args, f.ctx, pin))).toMatchObject(refusal)
+    expect((await approvalOf(discordFileSend, args, f.ctx)).refused).toMatchObject(refusal)
   })
 
   test("is stale when the files are listed in another order", async () => {

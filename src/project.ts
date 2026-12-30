@@ -37,6 +37,6 @@ export const PROJECT = {
     send_dirs: { type: "paths", max: 20 },
     send_max_mb: { type: "number", integer: true, min: 1, max: 500 },
   } as Readonly<Record<string, OptionSpec>>,
-  /** The environment variables the tools read besides the settings, which Codex forwards to the server after them. */
+  /** The environment variables the tools read besides the settings, which Codex forwards to the server after them. One that holds a credential is also in the Hermes plugin's `SECRET_VARIABLES`. */
   toolVariables: [] as readonly string[],
 } as const
