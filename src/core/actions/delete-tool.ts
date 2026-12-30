@@ -15,5 +15,6 @@ export const discordMessageDelete = defineTool({
   output: deleteOutput,
   targets: actionTargets,
   describe: describeDelete,
+  needsDescription: true,
   execute: deleteOwnMessage,
 })

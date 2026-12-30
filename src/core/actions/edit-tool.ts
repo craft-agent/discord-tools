@@ -16,5 +16,6 @@ export const discordMessageEdit = defineTool({
   output: editOutput,
   targets: actionTargets,
   describe: describeEdit,
+  needsDescription: true,
   execute: editMessage,
 })

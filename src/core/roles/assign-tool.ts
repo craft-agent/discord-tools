@@ -21,6 +21,7 @@ export const discordRoleAssign = defineTool({
   output: roleAssignOutput,
   targets: roleTargets,
   describe: describeRoleAssign,
+  needsDescription: true,
   execute: assignRole,
 })
 
