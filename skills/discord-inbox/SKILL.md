@@ -112,9 +112,11 @@ push notifications. For "what did I miss", use `mentions` and `waiting`.
 - **Refused before any request**: `invalid_argument` for a name instead of an
   id or a `remind_at` that is not a time with a zone or is not in the future;
   `not_found` for a chat or message the mirror does not hold (read it first).
-- **Discord's refusal** (`forbidden`, `rate_limited`, `unauthenticated`,
-  `upstream_error`, ...): `details.discord_code` carries Discord's code. Tell
-  the person; for `rate_limited`, wait before trying again.
+- **Discord's refusal** (`forbidden`, `rate_limited`, `blocked`,
+  `unauthenticated`, `upstream_error`, ...): `details.discord_code` carries
+  Discord's code. Tell the person; for `rate_limited`, wait before trying again.
+  `blocked` means Discord is blocking the account's requests and nothing was
+  done: do not repeat the call, and try again only after some hours.
 - **`uncertain`** on a save or removal: `details.applied` is `true`, `false` or
   `null` (could not tell). Repeating the same call is harmless; ask first.
 

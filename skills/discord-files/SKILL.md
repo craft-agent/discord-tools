@@ -59,6 +59,8 @@ Tell the person what was saved, where, and what was not.
 - **`missing`**: Discord no longer has the file or the link is gone. Say so.
 - **`failed`**: the download did not work. Tell the person; they may ask again.
 - A message Discord no longer shows is `not_found`.
+- **`blocked`**: Discord is blocking the account's requests; nothing was done.
+  Tell the person, do not repeat the call, and try again only after some hours.
 
 ## Archives
 

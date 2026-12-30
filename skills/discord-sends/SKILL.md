@@ -65,8 +65,10 @@ when the person asks, and show them the chat, the text and each file first.
   `errors` lists a step that failed after sending (such as storing it); the
   message was sent all the same.
 - **A refusal** (`invalid_argument`, `forbidden`, `not_found`,
-  `rate_limited`, `unauthenticated`, `upstream_error`): nothing was sent. Tell
-  the person; for `rate_limited`, wait before trying again.
+  `rate_limited`, `blocked`, `unauthenticated`, `upstream_error`): nothing was
+  sent. Tell the person; for `rate_limited`, wait before trying again. `blocked`
+  means Discord is blocking the account's requests: do not repeat the call, and
+  try again only after some hours.
 - **`uncertain`**: the message may have been sent. Never send it again on your
   own. `details.matches` lists the account's messages with the same text since
   the send, from one read-back; `details.read_back` says whether that read
