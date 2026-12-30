@@ -97,6 +97,7 @@ describe("labelPaths", () => {
       incoming: join(dir, "incoming"),
       outgoing: join(dir, "outgoing"),
       serviceRecord: join(dir, "service.json"),
+      block: join(dir, "block.json"),
     })
   })
 
