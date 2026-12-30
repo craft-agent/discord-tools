@@ -3,6 +3,7 @@ import { readdir } from "node:fs/promises"
 import { join } from "node:path"
 import { ToolError } from "../core"
 import { labelPaths } from "../core/discord/labels"
+import type { SyncResult } from "../core/discord/sync"
 import { EXIT_FAILED, EXIT_OK, EXIT_USAGE } from "./command-io"
 import { fakeHost, runCommand, signedInAccount, tempStateDir } from "./commands.testing"
 import { runSyncCommand } from "./sync"
@@ -47,6 +48,61 @@ describe("sync command", () => {
     expect(result.stdout).toContain(`Sync ${status}: requests=3, channels=2, stored=7, deleted=1, skipped=0.`)
     expect(result.stderr).toBe("")
     expect(host.calls).toEqual([])
+  })
+
+  async function report(result: Partial<SyncResult> & Pick<SyncResult, "status">, args: string[] = []) {
+    const dir = await tempStateDir()
+    await signedInAccount(dir, "work")
+    const host = fakeHost(dir)
+    let ignoreBlock: boolean | undefined
+    let given = false
+    const output = await run([...args, "--state-dir", dir], {
+      serviceHost: host,
+      profile: PROFILE,
+      syncRun: async (options) => {
+        given = "ignoreBlock" in options
+        ignoreBlock = options.ignoreBlock
+        return { ...counts, ...result }
+      },
+    })
+    expect(host.calls).toEqual([])
+    expect(output.stderr).toBe("")
+    return { ...output, given, ignoreBlock }
+  }
+  const line = (status: string) => `Sync ${status}: requests=3, channels=2, stored=7, deleted=1, skipped=0.\n`
+
+  test.each([
+    ["budget_spent", "the run's request limit was reached (budget_spent)"],
+    ["incomplete_history", "some history is still to be read (incomplete_history)"],
+    ["unknown_server", "the sync list names a server the account is not in (unknown_server)"],
+    ["unknown_channel", "the sync list names a channel its server does not list (unknown_channel)"],
+    ["forbidden", "Discord refused access (forbidden)"],
+    ["not_found", "Discord did not find something it was asked for (not_found)"],
+    ["rate_limited", "Discord limited the rate of requests (rate_limited)"],
+    ["upstream_error", "Discord failed or could not be reached (upstream_error)"],
+    ["unlisted_code", "unlisted_code"],
+  ])("a partial run says why: %s", async (reason, words) => {
+    const output = await report({ status: "partial", reason })
+    expect(output.code).toBe(EXIT_FAILED)
+    expect(output.stdout).toBe(`${line("partial")}Reason: ${words}.\nRun sync again to continue.\n`)
+  })
+
+  test("a blocked run says when the next one asks, and keeps the schedule", async () => {
+    const block = { since: Date.UTC(2026, 0, 2, 3, 4, 5), retryAt: Date.UTC(2026, 0, 2, 6) }
+    const output = await report({ status: "blocked", reason: "blocked", block })
+    expect(output.code).toBe(EXIT_FAILED)
+    expect(output.stdout).toBe(
+      `${line("blocked")}Discord is blocking this account's requests (since 2026-01-02T03:04:05.000Z). The next sync that asks Discord is due at 2026-01-02T06:00:00.000Z; until then sync sends nothing. To ask sooner, run sync with --now.\n`,
+    )
+  })
+
+  test("--now asks despite a block; without it nothing about blocks is passed", async () => {
+    expect(await report({ status: "complete" }, ["--now"])).toMatchObject({
+      code: EXIT_OK,
+      given: true,
+      ignoreBlock: true,
+    })
+    expect(await report({ status: "complete" })).toMatchObject({ code: EXIT_OK, given: false })
   })
 
   test("unknown labels fail before sync, state creation or service management", async () => {
@@ -145,6 +201,7 @@ describe("sync command", () => {
       ["--account="],
       ["--account", "Bad"],
       ["--yes"],
+      ["--now=x"],
       ["--bogus"],
       ["--state-dir"],
       ["--state-dir="],
