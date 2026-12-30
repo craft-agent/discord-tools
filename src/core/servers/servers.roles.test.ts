@@ -130,6 +130,13 @@ describe("Discord's answer", () => {
     expect(result.note).toContain("counts_missing")
   })
 
+  test("a block of the member counts is blocked, not counts missing", async () => {
+    f.discord
+      .route("GET", rolesPath(SERVER), { status: 200, json: roles })
+      .route("GET", roleCountsPath(SERVER), { status: 403, json: { code: 40333, message: "internal network error" } })
+    expect((await failure(read())).code).toBe("blocked")
+  })
+
   test.each<[number, ErrorCode]>([
     [401, "unauthenticated"],
     [500, "upstream_error"],

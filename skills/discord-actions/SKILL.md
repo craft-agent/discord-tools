@@ -70,10 +70,12 @@ reaction is never sent. Only the user's own reaction can be taken back.
   or taking back a reaction the mirror shows the user did not make (read the
   message live and look again).
 - **Discord's refusal** (`invalid_argument`, `forbidden`, `not_found`,
-  `rate_limited`, `unauthenticated`, `upstream_error`): `details.discord_code` carries
-  Discord's own code, for example no right to pin, a chat already at 250
-  pins, or a message at 20 different reactions. Tell the person; for
-  `rate_limited`, wait before trying again.
+  `rate_limited`, `blocked`, `unauthenticated`, `upstream_error`):
+  `details.discord_code` carries Discord's own code, for example no right to
+  pin, a chat already at 250 pins, or a message at 20 different reactions. Tell
+  the person; for `rate_limited`, wait before trying again. `blocked` means
+  Discord is blocking the account's requests and nothing was done: do not repeat
+  the call, and try again only after some hours.
 - **Delete of a message already gone** counts as done: `already: true`.
 - **`uncertain`**: the action may or may not have happened, and the tool never
   sends it again. `details.applied` is `true` (a read-back saw it), `false`

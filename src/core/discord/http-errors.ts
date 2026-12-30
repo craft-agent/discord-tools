@@ -4,6 +4,12 @@ import { maskTokens } from "./mask"
 /** The error code of a 401 that asks for a fresh two-factor check. */
 const MFA_REQUIRED_CODE = 60003
 
+/** The error code of a 403 that says Cloudflare, in front of Discord, blocked the request. */
+const BLOCKED_CODE = 40333
+
+/** What to say of a blocked request, instead of the words Discord sends with it. */
+const BLOCKED_MESSAGE = `Discord is blocking requests like this one (403, code ${BLOCKED_CODE}). This is neither a missing permission nor a network fault, and repeating the call does not help; wait some hours before trying again.`
+
 /** Seconds to wait when Discord does not say how long. */
 const DEFAULT_RETRY_AFTER_S = 5
 
@@ -50,7 +56,8 @@ function detailOf(status: number, body: unknown, token: string | undefined): str
  * Maps a non-2xx answer to the error it stands for, with Discord's code and
  * message (masked) in the text, and the code as `details.discord_code` when the
  * body carries a numeric one. A 401 that is not a two-factor challenge means
- * the token was rejected; recording that is the caller's.
+ * the token was rejected; recording that is the caller's. A 403 with code 40333
+ * is a block, `blocked`, with words of its own in place of Discord's.
  */
 export function httpError(status: number, headers: Record<string, string>, body: unknown, token?: string): ToolError {
   if (requiresTwoFactor(status, body)) {
@@ -72,6 +79,7 @@ export function httpError(status: number, headers: Record<string, string>, body:
   }
   const code = asObject(body)?.code
   const options = typeof code === "number" ? { details: { discord_code: code } } : undefined
+  if (status === 403 && code === BLOCKED_CODE) return new ToolError("blocked", BLOCKED_MESSAGE, options)
   if (status === 400) return new ToolError("invalid_argument", detail, options)
   if (status === 403) return new ToolError("forbidden", detail, options)
   if (status === 404) return new ToolError("not_found", detail, options)

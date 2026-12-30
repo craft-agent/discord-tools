@@ -93,6 +93,8 @@ one. Leaving a private thread may take an invite to come back.
   tag. Tell the person rather than working around it.
 - **`stale`**: a file changed after the prompt; show the person and ask again.
 - **`rate_limited`**: Discord's rate limit or slowmode; wait before trying again.
+- **`blocked`**: Discord is blocking the account's requests; nothing was done.
+  Tell the person, do not repeat the call, and try again only after some hours.
 - **`uncertain`**: the write may have reached Discord. Read `details.read_back`:
   `found` lists matching threads or posts, `member` is true or false for a
   membership change, and `failed` or `skipped` means it could not look.

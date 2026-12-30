@@ -59,6 +59,23 @@ describe("httpError", () => {
     expect(error.message).toBe("Discord asked for a captcha; do it in the Discord app.")
   })
 
+  test("maps a 403 with code 40333 to blocked, without Discord's words", () => {
+    const error = httpError(403, {}, { code: 40333, message: "internal network error" })
+    expect(error.code).toBe("blocked")
+    expect(error.message).toBe(
+      "Discord is blocking requests like this one (403, code 40333). This is neither a missing permission nor a network fault, and repeating the call does not help; wait some hours before trying again.",
+    )
+    expect(error.message).not.toContain("internal network error")
+    expect(error.details).toEqual({ discord_code: 40333 })
+  })
+
+  test("takes code 40333 for a block only on a 403, as a number", () => {
+    for (const status of [400, 500]) {
+      expect(httpError(status, {}, { code: 40333 }).code).not.toBe("blocked")
+    }
+    expect(httpError(403, {}, { code: "40333" }).code).toBe("forbidden")
+  })
+
   test("maps a 429 to rate_limited with the wait", () => {
     const error = httpError(429, {}, { retry_after: 2.4, message: "You are being rate limited." })
     expect(error.code).toBe("rate_limited")
