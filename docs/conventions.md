@@ -91,6 +91,7 @@ says what to do next.
 | `stale`            | what the call relied on changed before it could finish                     |
 | `unauthenticated`  | the service or program the tool calls is not logged in                     |
 | `rate_limited`     | the service refused the call for its rate limit                            |
+| `blocked`          | Discord blocks the account's requests; repeating the call does not help    |
 | `declined`         | the person declined a confirmation the tool asked for                      |
 | `upstream_error`   | the service or program the tool calls failed; the message carries its text |
 | `uncertain`        | a write may have reached Discord; check before trying it again             |
@@ -274,10 +275,10 @@ note`). The prompt shows it wherever no headline can stand: a tool without
   `unauthenticated` is therefore answered like a gate's: nothing is asked, and
   the call's result is that error with its `details`. These are the codes no
   answer changes. Every other failure (`upstream_error`, `rate_limited`,
-  `declined`, `internal_error`, an error that is no `ToolError`, the 10 s
-  limit) says nothing about the call, so the person is asked as before. Before
-  the prompt, the gate and the grant check come first, and a cancelled call
-  stays cancelled. An MCP client's prompt is out of reach here as well.
+  `blocked`, `declined`, `internal_error`, an error that is no `ToolError`, the
+  10 s limit) says nothing about the call, so the person is asked as before.
+  Before the prompt, the gate and the grant check come first, and a cancelled
+  call stays cancelled. An MCP client's prompt is out of reach here as well.
 - **A tool can need its description.** A prompt without a description suits a
   call whose arguments say everything. Where the arguments only name things,
   such as the paths of files to move, the answer depends on what the call
@@ -769,6 +770,11 @@ and every entry point checks them the same way.
   label's token rejected and stops its sync service until a new token is
   given. A two-factor challenge throws `forbidden` and leaves the token alone:
   the token is good, and the action needs the person.
+- **A block is not a missing permission.** Discord answers 403 with its code
+  40333 when Cloudflare, in front of it, blocks a request, with the words
+  "internal network error". That throws `blocked`, so no caller takes it for a
+  permission it lacks or for a fault that passes on a retry, and the token is
+  left alone.
 - **The token goes only to Discord's API.** Uploads go to the signed storage
   URL Discord returns and downloads come from Discord's CDN and media proxy,
   both without the token and on those hosts only.
