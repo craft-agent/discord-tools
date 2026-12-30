@@ -67,6 +67,8 @@ export type LabelPaths = {
   outgoing: string
   /** What the installed sync service starts: the program and script paths, `<dir>/service.json`. */
   serviceRecord: string
+  /** When a sync run first and last met a block by Discord, `<dir>/block.json`. */
+  block: string
 }
 
 /** Resolves the state paths for `label`; throws `invalid_argument` for a bad label and `internal_error` for a relative `stateDir`. */
@@ -88,6 +90,7 @@ export function labelPaths(stateDir: string, label: string): LabelPaths {
     incoming: join(dir, "incoming"),
     outgoing: join(dir, "outgoing"),
     serviceRecord: join(dir, "service.json"),
+    block: join(dir, "block.json"),
   }
 }
 

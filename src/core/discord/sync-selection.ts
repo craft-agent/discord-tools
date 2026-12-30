@@ -84,7 +84,8 @@ export async function selectChannels(
         error instanceof BudgetSpent ||
         ctx.signal?.aborted ||
         !(error instanceof ToolError) ||
-        error.code === "unauthenticated"
+        error.code === "unauthenticated" ||
+        error.code === "blocked"
       )
         throw error
       partial(error.code, 1)

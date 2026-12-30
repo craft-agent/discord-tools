@@ -813,6 +813,17 @@ and every entry point checks them the same way.
   disables future starts and keeps the service definition; it reports the
   rejection before a scheduler operation can terminate the run itself.
   After a new token is verified, `service install` re-enables the schedule.
+  A refusal at the identity check is recorded in an existing mirror as a later
+  one is.
+- **A blocked sync waits.** A run that meets a block ends at once and notes
+  when it was first and last met in `<label>/block.json`, mode 600; for an
+  hour after that, each scheduled run ends before its first request. Polling
+  every 5 minutes through a block does not help and may prolong it, and
+  Discord documents no duration. The schedule is unchanged, so nothing has to
+  be installed again. The note goes when a run gets through its channel lists
+  and ends without a block, not at the identity check, since a block can hit
+  only some requests. A person can ask sooner with `sync --now`, and signing
+  in clears it.
 - **Signing in, running and installing the service, and removing a label are
   a person's commands, never tools**: signing in hands the account over, and
   installing a service changes the machine.

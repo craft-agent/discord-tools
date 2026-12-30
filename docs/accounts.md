@@ -26,10 +26,13 @@ job from a run currently in progress. Status and uninstall accept an explicit
 label even after its local state has been removed.
 
 `sync` runs one bounded pass and prints status and counts. A complete run or
-an already-busy label exits 0; a partial run exits 1 and needs another run.
-Authentication rejection pauses the label's schedule and keeps its service
-definition. To resume, run `login` with a new token, then `service install`
-for that label.
+an already-busy label exits 0. A partial run exits 1, says why, and needs
+another run. A blocked run exits 1 too: Discord is blocking the account's
+requests, and it says since when and when a sync next asks Discord. Until
+then each run sends nothing and the schedule stays as it is; `sync --now`
+asks at once. Authentication rejection pauses the label's schedule and keeps
+its service definition. To resume, run `login` with a new token, then
+`service install` for that label.
 
 `service install` requires a signed-in label and schedules the installed CLI
 every five minutes: a launchd agent on macOS, or a systemd user timer and
