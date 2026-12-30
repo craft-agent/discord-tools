@@ -44,13 +44,20 @@ metadata:
   `rejected`, `failed`, `cancelled` or `null`. Healthy local state requires
   usable credentials, verified identity, a scheduled service and a complete
   sync within 15 minutes. A partial run needs continuation.
+- `blocked_since` is an ISO UTC timestamp, or `null` when no sync run has met a
+  block that still stands. These tools cannot tell whether a block is a
+  suspension of the account; the person can check the account's standing in the
+  Discord app.
 - `health` is `healthy`, `attention` or `unknown`; `reasons` contains stable
   diagnostic codes. Preserve unknowns instead of guessing. `action` is
-  `login`, `sync`, `install_service`, `check_service` or `null`; `hint` and
-  `recovery_command` explain the next step with the correct label and state
+  `login`, `sync`, `wait`, `install_service`, `check_service` or `null`; `hint`
+  and `recovery_command` explain the next step with the correct label and state
   directory. `install_service` also means installing again when the program
   or script the scheduled sync was installed with is gone, as after an update
-  of Node or the package; the `hint` says which case it is.
+  of Node or the package; the `hint` says which case it is. `wait` means Discord
+  is blocking the account's requests. When `scheduled` is true, the sync asks
+  again by itself after the wait. There is no `recovery_command`: relay the
+  `hint`, and do not suggest another sync or a new token.
 
 ## Recovery belongs to the person
 

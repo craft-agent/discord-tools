@@ -18,6 +18,13 @@ const PROGRAM_GONE_HINTS = {
     "A sync is running now, but the program the scheduled sync was installed with is gone, so it will not run again; install the service again.",
 } as const
 
+/** What a blocked account is told, by whether the wait still lasts. */
+const BLOCK_HINTS = {
+  waiting: (retryAt: number) =>
+    `Discord is blocking this account's requests. Wait until ${new Date(retryAt).toISOString()}; no scheduled sync asks Discord before then.`,
+  over: "Discord was blocking this account's requests when a sync last asked. Wait; the next scheduled sync asks again.",
+} as const
+
 const COMMANDS = {
   login: ["login"],
   sync: ["sync"],
@@ -32,9 +39,17 @@ function quote(value: string): string {
 
 /**
  * Derives one next action; damaged bindings outrank login, a program gone from under the schedule outranks
- * the mirror's own findings, and a missing mirror outranks installation.
+ * the mirror's own findings, and a missing mirror outranks installation. A block, whose wait ends at `retryAt`,
+ * comes after damaged state and before the mirror's and the schedule's findings, until three normal intervals
+ * past the wait; once the wait is over, only for a label known to be scheduled, since nothing else asks again.
  */
-export function applyHealth(row: AccountRow, now: number, cli: string, stateDir: string): AccountRow {
+export function applyHealth(
+  row: AccountRow,
+  now: number,
+  retryAt: number | null,
+  cli: string,
+  stateDir: string,
+): AccountRow {
   const reasons = [...row.reasons]
   if (row.token_status !== "available") reasons.push(`token_${row.token_status}`)
   if (row.scheduled === false) reasons.push("service_unscheduled")
@@ -46,6 +61,7 @@ export function applyHealth(row: AccountRow, now: number, cli: string, stateDir:
   if (row.sync_status !== null && ["partial", "failed", "cancelled", "rejected"].includes(row.sync_status)) {
     reasons.push(`sync_${row.sync_status}`)
   }
+  if (retryAt !== null) reasons.push("sync_blocked")
 
   const has = (...codes: string[]): boolean => codes.some((code) => reasons.includes(code))
   let action: AccountRow["action"] = null
@@ -64,6 +80,9 @@ export function applyHealth(row: AccountRow, now: number, cli: string, stateDir:
     if (has("mirror_unavailable")) {
       hint = "Check the mirror: sync migrates older schemas; update the tools for a newer schema."
     }
+  } else if (retryAt !== null && (now < retryAt || (now < retryAt + SYNC_FRESHNESS_MS && row.scheduled === true))) {
+    action = "wait"
+    hint = now < retryAt ? BLOCK_HINTS.waiting(retryAt) : BLOCK_HINTS.over
   } else if (has("mirror_missing", "mirror_outdated")) {
     action = "sync"
   } else if (row.scheduled === false) {
@@ -89,9 +108,9 @@ export function applyHealth(row: AccountRow, now: number, cli: string, stateDir:
     reasons,
     health,
     action,
-    hint: action === null ? null : (hint ?? HINTS[action]),
+    hint: action === null || action === "wait" ? hint : (hint ?? HINTS[action]),
     recovery_command:
-      action === null
+      action === null || action === "wait"
         ? null
         : [quote(cli), ...COMMANDS[action], "--account", quote(row.label), "--state-dir", quote(stateDir)].join(" "),
   }

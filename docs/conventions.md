@@ -823,7 +823,8 @@ and every entry point checks them the same way.
   be installed again. The note goes when a run gets through its channel lists
   and ends without a block, not at the identity check, since a block can hit
   only some requests. A person can ask sooner with `sync --now`, and signing
-  in clears it.
+  in clears it. The account read names the block and since when, and its next
+  step is to wait, not another sync.
 - **Signing in, running and installing the service, and removing a label are
   a person's commands, never tools**: signing in hands the account over, and
   installing a service changes the machine.
