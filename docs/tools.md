@@ -59,7 +59,9 @@ that a process is running or the current token is rejected.
 When attention is needed, `action`, `hint` and `recovery_command` give a person
 one next step. The read never runs it. After token rejection, sign in with a
 new token, then reinstall the service to resume its schedule, as described
-under [Local account commands](accounts.md).
+under [Local account commands](accounts.md). While Discord blocks the account's
+requests, `blocked_since` says since when and `action` is `wait`, with a `hint`
+and no `recovery_command`.
 
 `sync` is on by default; `read_only` keeps only `discord_sync_read`. The sync
 list names the servers the sync service follows, each whole (its 10 most

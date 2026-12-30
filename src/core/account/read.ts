@@ -10,7 +10,7 @@ import type { ToolRuntime } from "../runtime"
 import { defineTool } from "../tool"
 import { applyHealth } from "./health"
 import { type AccountRow, accountReadInput, accountReadOutput } from "./schemas"
-import { isoTime, readIdentity, readMirrorState } from "./state"
+import { isoTime, readBlockState, readIdentity, readMirrorState } from "./state"
 
 function checkAbort(signal?: AbortSignal): void {
   if (signal?.aborted) throw abortError(signal)
@@ -43,6 +43,7 @@ async function readLabel(
     running: null,
     last_sync_at: null,
     sync_status: null,
+    blocked_since: null,
     health: "unknown",
     reasons: [],
     action: null,
@@ -54,6 +55,7 @@ async function readLabel(
   checkAbort(signal)
   await readMirrorState(row, paths, now, signal)
   checkAbort(signal)
+  const retryAt = await readBlockState(row, paths, now)
   try {
     const status = await serviceStatus(runtime.serviceId, paths.label, {
       ...runtime.serviceHost,
@@ -75,7 +77,7 @@ async function readLabel(
   const record = await readServiceRecord(paths)
   if (record !== null && missingServiceFiles(record).length > 0) row.reasons.push("service_program_gone")
   checkAbort(signal)
-  return applyHealth(row, now, runtime.cli, stateDir)
+  return applyHealth(row, now, retryAt, runtime.cli, stateDir)
 }
 
 export const discordAccountRead = defineTool({

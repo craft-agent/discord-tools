@@ -31,9 +31,10 @@ export const accountSchema = z.object({
   running: z.boolean().nullable(),
   last_sync_at: z.iso.datetime().nullable(),
   sync_status: syncStatusSchema.nullable(),
+  blocked_since: z.iso.datetime().nullable(),
   health: z.enum(["healthy", "attention", "unknown"]),
   reasons: z.array(z.string()),
-  action: z.enum(["login", "sync", "install_service", "check_service"]).nullable(),
+  action: z.enum(["login", "sync", "wait", "install_service", "check_service"]).nullable(),
   hint: z.string().nullable(),
   recovery_command: z.string().nullable(),
 })

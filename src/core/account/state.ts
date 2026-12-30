@@ -7,6 +7,7 @@ import { maskTokens } from "../discord/mask"
 import { getMeta, openMirrorForRead } from "../discord/mirror"
 import { ACCOUNT_ID_META } from "../discord/mirror-meta"
 import { isSnowflake } from "../discord/snowflake"
+import { blockRetryAt, readBlock } from "../discord/sync-block"
 import {
   LAST_SYNC_AT_META,
   SYNC_FINISHED_AT_META,
@@ -92,4 +93,14 @@ export async function readMirrorState(
       row.reasons.push("mirror_outdated")
     } else row.reasons.push("mirror_unavailable")
   }
+}
+
+/** Fills in since when the label is blocked and returns when the wait ends; a record from the future is ignored. */
+export async function readBlockState(row: AccountRow, paths: LabelPaths, now: number): Promise<number | null> {
+  const block = await readBlock(paths)
+  if (!block) return null
+  const since = isoTime(block.since, now)
+  if (since === null || isoTime(block.seen, now) === null) return null
+  row.blocked_since = since
+  return blockRetryAt(block)
 }

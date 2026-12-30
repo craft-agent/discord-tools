@@ -26,6 +26,7 @@ test("a complete, scheduled but idle account is healthy and read-only", async ()
       running: false,
       last_sync_at: new Date(1_800_000_000_000 - 1000).toISOString(),
       sync_status: "complete",
+      blocked_since: null,
       health: "healthy",
       reasons: [],
       action: null,
