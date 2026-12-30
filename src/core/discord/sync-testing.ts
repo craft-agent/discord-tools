@@ -24,7 +24,7 @@ export async function createSyncHarness() {
   }
   return {
     ...h,
-    run: (extra: Partial<DiscordClientOptions> & { signal?: AbortSignal } = {}) => runSync({ ...options, ...extra }),
+    run: (extra: Partial<Parameters<typeof runSync>[0]> = {}) => runSync({ ...options, ...extra }),
     dm(head: string | null, id = SYNC_CHANNEL) {
       h.discord.route("GET", "/users/@me/channels", { status: 200, json: [{ id, type: 1, last_message_id: head }] })
     },

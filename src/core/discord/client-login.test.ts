@@ -7,6 +7,7 @@ import { loginAccount } from "./client-login"
 import { loginFixture } from "./client-login.testing"
 import { headerOf } from "./fake-discord.testing"
 import { fakeToken } from "./fake-token.testing"
+import { recordBlock } from "./sync-block"
 import { acquireSyncLock } from "./sync-lock"
 import { recordRejected, rejectedAt, writeTokenFile } from "./token"
 
@@ -135,4 +136,16 @@ test("a new environment token clears rejection only after verification", async (
   })
   await loginAccount(options)
   expect(existsSync(harness.paths.auth)).toBe(false)
+})
+
+test("only a successful login clears the block record", async () => {
+  const { harness, options } = fixture
+  await recordBlock(harness.paths, harness.now())
+  harness.discord.route("GET", "/users/@me", { status: 401, json: { message: "no" } })
+  await expect(loginAccount(options)).rejects.toMatchObject({ code: "unauthenticated" })
+  expect(existsSync(harness.paths.block)).toBe(true)
+  options.readInput = async () => fakeToken("b")
+  harness.discord.route("GET", "/users/@me", { status: 200, json: { id: "101", username: "example" } })
+  await loginAccount(options)
+  expect(existsSync(harness.paths.block)).toBe(false)
 })

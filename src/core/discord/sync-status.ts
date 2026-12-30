@@ -8,12 +8,16 @@ export const SYNC_OFFSET_META = "sync_selection_offset"
 
 export type SyncStatus = "running" | "complete" | "partial" | "rejected" | "failed" | "cancelled"
 export type SyncResult = {
-  status: "complete" | "partial" | "busy"
+  status: "complete" | "partial" | "busy" | "blocked"
   requests: number
   channels: number
   stored: number
   deleted: number
   skipped: number
+  /** The error code that made the run partial or blocked. */
+  reason?: string
+  /** Set on a blocked run: when the block was first met, and when a sync next asks Discord, both Unix ms. */
+  block?: { since: number; retryAt: number }
 }
 
 /** A gap to fill before the cursor may advance to the saved head; anchor "0" means previously empty history. */

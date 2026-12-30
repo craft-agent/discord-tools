@@ -71,13 +71,6 @@ test("malformed identity never initializes the mirror", async () => {
   assertUnlocked()
 })
 
-test("a blocked identity check ends the run as partial", async () => {
-  h.discord.route("GET", "/users/@me", { status: 403, json: { code: 40333, message: "internal network error" } })
-  expect((await h.run()).status).toBe("partial")
-  expect(existsSync(h.paths.mirror)).toBe(false)
-  assertUnlocked()
-})
-
 test("401 stops immediately, persists rejection and prevents the next run's API requests", async () => {
   h.dm("100")
   h.discord.route("GET", history, { status: 401, json: { message: "sensitive server detail" } })

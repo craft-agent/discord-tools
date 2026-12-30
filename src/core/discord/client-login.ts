@@ -5,6 +5,7 @@ import { createDiscordClient, type DiscordClientOptions } from "./client"
 import { ensureLabelDir, type LabelPaths } from "./labels"
 import { maskTokens } from "./mask"
 import { isSnowflake } from "./snowflake"
+import { clearBlock } from "./sync-block"
 import { existingBinding } from "./sync-identity"
 import { acquireSyncLock, LOCK_HELD_REASON } from "./sync-lock"
 import { clearRejected, writeTokenFile, type TokenSource } from "./token"
@@ -94,6 +95,7 @@ export async function loginAccount(
         await writeAccount(options.paths, { id, name: username, verifiedAt: (options.now ?? Date.now)() })
         if (source === "file") await writeTokenFile(options.paths, candidate)
         else await clearRejected(options.paths)
+        await clearBlock(options.paths)
         return { id, name: username, source }
       } finally {
         delete env[options.tokenVariable]

@@ -9,6 +9,14 @@ import { isSnowflake } from "./snowflake"
 import { checkAbort } from "./sync-channels"
 import { invalidResponse } from "./sync-page"
 
+/** The `details.reason` of a signed-in account that is not the one the label is bound to. */
+const IDENTITY_MISMATCH = "identity_mismatch"
+
+/** Whether `verifySyncIdentity` refused because the signed-in account is not the label's own. */
+export function isIdentityMismatch(error: unknown): boolean {
+  return error instanceof ToolError && error.details?.reason === IDENTITY_MISMATCH
+}
+
 /**
  * Reads the account a mirror is bound to without creating or migrating it,
  * whatever its schema version, so an older mirror never stands between an
@@ -42,7 +50,9 @@ export async function verifySyncIdentity(
   if (!isRecord(user) || !isSnowflake(user.id) || typeof user.username !== "string" || user.username.length === 0)
     invalidResponse()
   if ((account && account.id !== user.id) || (binding !== undefined && binding !== user.id)) {
-    throw new ToolError("unauthenticated", "The signed-in account does not match this label's account binding.")
+    throw new ToolError("unauthenticated", "The signed-in account does not match this label's account binding.", {
+      details: { reason: IDENTITY_MISMATCH },
+    })
   }
   return { ...user, id: user.id }
 }
